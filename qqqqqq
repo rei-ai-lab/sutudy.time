@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Desk — 集中の時間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#161b27;
+    --bg-1:#1b2130;
+    --panel:#242b3d;
+    --panel-2:#2c3448;
+    --text:#ece8e1;
+    --text-dim:#8b95aa;
+    --accent:#f2a65a;
+    --accent-soft:rgba(242,166,90,0.16);
+    --teal:#7fb0a6;
+    --divider:rgba(255,255,255,0.08);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(242,166,90,0.05), transparent 60%),
+      radial-gradient(ellipse at 50% 110%, rgba(0,0,0,0.35), transparent 55%),
+      var(--bg-0);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+  }
+
+  .desk{
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:28px;
+  }
+
+  /* --- Header: date --- */
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    text-align:center;
+  }
+
+  /* --- Clock with lamp glow signature --- */
+  .lamp-stage{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    padding:18px 0 8px;
+  }
+
+  .lamp-glow{
+    position:absolute;
+    width:300px;
+    height:300px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--accent-soft) 0%, rgba(242,166,90,0.05) 45%, transparent 72%);
+    filter:blur(2px);
+    animation:breathe 6s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+
+  @keyframes breathe{
+    from{ transform:scale(0.94); opacity:0.75; }
+    to{ transform:scale(1.05); opacity:1; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .lamp-glow{ animation:none; }
+  }
+
+  .clock{
+    position:relative;
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:400;
+    font-size:clamp(52px, 14vw, 76px);
+    letter-spacing:0.01em;
+    line-height:1;
+    text-align:center;
+    text-shadow:0 0 40px rgba(242,166,90,0.18);
+  }
+
+  .clock .colon{
+    color:var(--accent);
+    font-weight:300;
+  }
+
+  /* --- Timer card --- */
+  .card{
+    width:100%;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--divider);
+    border-radius:18px;
+    padding:26px 24px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .card::after{
+    content:"";
+    position:absolute;
+    left:10%;
+    right:10%;
+    bottom:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(242,166,90,0.35), transparent);
+  }
+
+  .card-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+
+  .mode-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    letter-spacing:0.06em;
+  }
+
+  .timer-display{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(48px, 15vw, 64px);
+    font-weight:500;
+    text-align:center;
+    letter-spacing:0.02em;
+    margin:6px 0 18px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .timer-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    cursor:pointer;
+    border:none;
+    outline:none;
+  }
+
+  .btn-ghost{
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.05);
+    color:var(--text-dim);
+    font-size:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,0.09); color:var(--text); }
+  .btn-ghost:focus-visible{ box-shadow:0 0 0 2px var(--accent); }
+
+  .btn-primary{
+    min-width:118px;
+    height:44px;
+    border-radius:12px;
+    background:var(--accent);
+    color:#1b1408;
+    font-weight:600;
+    font-size:14px;
+    padding:0 20px;
+    transition:transform 0.12s ease, filter 0.15s ease;
+  }
+  .btn-primary:hover{ filter:brightness(1.06); }
+  .btn-primary:active{ transform:scale(0.97); }
+  .btn-primary:focus-visible{ box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+
+  .btn-reset{
+    height:44px;
+    padding:0 14px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.05);
+    color:var(--text-dim);
+    font-size:13px;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .btn-reset:hover{ background:rgba(255,255,255,0.09); color:var(--text); }
+  .btn-reset:focus-visible{ box-shadow:0 0 0 2px var(--accent); }
+
+  .session-row{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+
+  .session-row .divider-dot{ color:var(--divider); }
+
+  .length-row{
+    display:flex;
+    justify-content:center;
+    gap:22px;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--divider);
+  }
+
+  .length-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+
+  .length-item .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .stepper span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    min-width:26px;
+    text-align:center;
+  }
+
+  .stepper button{
+    width:24px;
+    height:24px;
+    border-radius:7px;
+    background:rgba(255,255,255,0.05);
+    color:var(--text-dim);
+    font-size:13px;
+    line-height:1;
+  }
+  .stepper button:hover{ background:rgba(255,255,255,0.09); color:var(--text); }
+  .stepper button:disabled{ opacity:0.35; cursor:default; }
+
+  /* --- Ambient sound --- */
+  .ambient{
+    width:100%;
+  }
+
+  .ambient-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:12px;
+    text-align:center;
+  }
+
+  .sound-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    margin-bottom:16px;
+  }
+
+  .sound-btn{
+    background:var(--panel);
+    border:1px solid var(--divider);
+    border-radius:14px;
+    padding:14px 4px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    color:var(--text-dim);
+    transition:border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .sound-btn .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:currentColor;
+    opacity:0.4;
+    transition:opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .sound-btn span.name{
+    font-size:11px;
+    letter-spacing:0.02em;
+  }
+
+  .sound-btn:hover{ color:var(--text); }
+
+  .sound-btn.active{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .sound-btn.active .dot{
+    opacity:1;
+    box-shadow:0 0 8px var(--accent);
+  }
+
+  .sound-btn:focus-visible{ box-shadow:0 0 0 2px var(--accent); }
+
+  .volume-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 4px;
+  }
+
+  .volume-row .vlabel{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:0.08em;
+    width:44px;
+  }
+
+  input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    flex:1;
+    height:3px;
+    border-radius:2px;
+    background:rgba(255,255,255,0.12);
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    background:var(--accent);
+    cursor:pointer;
+    box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px;
+    height:14px;
+    border:none;
+    border-radius:50%;
+    background:var(--accent);
+    cursor:pointer;
+    box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  input[type="range"]:focus-visible{ box-shadow:0 0 0 2px var(--accent); }
+
+  .footnote{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-dim);
+    text-align:center;
+    opacity:0.7;
+    line-height:1.6;
+  }
+
+  @media (max-width:360px){
+    .sound-grid{ gap:8px; }
+    .length-row{ gap:14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="desk">
+
+  <div class="eyebrow" id="dateLine">-</div>
+
+  <div class="lamp-stage">
+    <div class="lamp-glow" aria-hidden="true"></div>
+    <div class="clock" id="clock">--<span class="colon">:</span>--<span class="colon">:</span>--</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      <span>フォーカスタイマー</span>
+      <span class="mode-pill" id="modePill">集中</span>
+    </div>
+
+    <div class="timer-display" id="timerDisplay">25:00</div>
+
+    <div class="timer-controls">
+      <button class="btn-reset" id="resetBtn" aria-label="リセット">リセット</button>
+      <button class="btn-primary" id="startBtn">開始</button>
+    </div>
+
+    <div class="session-row">
+      <span id="sessionCount">セッション 0</span>
+      <span class="divider-dot">•</span>
+      <span id="nextUp">次: 休憩 5分</span>
+    </div>
+
+    <div class="length-row">
+      <div class="length-item">
+        <span class="label">集中(分)</span>
+        <div class="stepper">
+          <button data-target="focus" data-dir="-1">−</button>
+          <span id="focusVal">25</span>
+          <button data-target="focus" data-dir="1">+</button>
+        </div>
+      </div>
+      <div class="length-item">
+        <span class="label">休憩(分)</span>
+        <div class="stepper">
+          <button data-target="break" data-dir="-1">−</button>
+          <span id="breakVal">5</span>
+          <button data-target="break" data-dir="1">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ambient">
+    <div class="ambient-label">環境音</div>
+    <div class="sound-grid">
+      <button class="sound-btn" data-sound="rain">
+        <span class="dot"></span><span class="name">雨</span>
+      </button>
+      <button class="sound-btn" data-sound="waves">
+        <span class="dot"></span><span class="name">波</span>
+      </button>
+      <button class="sound-btn" data-sound="cafe">
+        <span class="dot"></span><span class="name">カフェ</span>
+      </button>
+      <button class="sound-btn active" data-sound="off">
+        <span class="dot"></span><span class="name">無音</span>
+      </button>
+    </div>
+    <div class="volume-row">
+      <span class="vlabel">音量</span>
+      <input type="range" id="volume" min="0" max="100" value="55">
+    </div>
+  </div>
+
+  <div class="footnote">環境音はブラウザ内でその場で生成しています。外部ファイルの読み込みはありません。</div>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---------------- Clock ---------------- */
+  const clockEl = document.getElementById('clock');
+  const dateEl = document.getElementById('dateLine');
+  const weekdays = ['日','月','火','水','木','金','土'];
+
+  function pad(n){ return n.toString().padStart(2,'0'); }
+
+  function tickClock(){
+    const now = new Date();
+    const h = pad(now.getHours());
+    const m = pad(now.getMinutes());
+    const s = pad(now.getSeconds());
+    clockEl.innerHTML = h + '<span class="colon">:</span>' + m + '<span class="colon">:</span>' + s;
+    const y = now.getFullYear();
+    const mo = now.getMonth()+1;
+    const d = now.getDate();
+    const w = weekdays[now.getDay()];
+    dateEl.textContent = y + '年' + mo + '月' + d + '日(' + w + ')';
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------------- Timer ---------------- */
+  const timerDisplay = document.getElementById('timerDisplay');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const modePill = document.getElementById('modePill');
+  const sessionCountEl = document.getElementById('sessionCount');
+  const nextUpEl = document.getElementById('nextUp');
+  const focusValEl = document.getElementById('focusVal');
+  const breakValEl = document.getElementById('breakVal');
+
+  let focusMinutes = 25;
+  let breakMinutes = 5;
+  let mode = 'focus'; // 'focus' | 'break'
+  let secondsLeft = focusMinutes * 60;
+  let running = false;
+  let intervalId = null;
+  let sessionsCompleted = 0;
+
+  function formatTime(totalSeconds){
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return pad(m) + ':' + pad(s);
+  }
+
+  function renderTimer(){
+    timerDisplay.textContent = formatTime(secondsLeft);
+    modePill.textContent = mode === 'focus' ? '集中' : '休憩';
+    sessionCountEl.textContent = 'セッション ' + sessionsCompleted;
+    nextUpEl.textContent = mode === 'focus'
+      ? ('次: 休憩 ' + breakMinutes + '分')
+      : ('次: 集中 ' + focusMinutes + '分');
+    startBtn.textContent = running ? '一時停止' : '開始';
+  }
+
+  function switchMode(){
+    if(mode === 'focus'){
+      sessionsCompleted += 1;
+      mode = 'break';
+      secondsLeft = breakMinutes * 60;
+    } else {
+      mode = 'focus';
+      secondsLeft = focusMinutes * 60;
+    }
+  }
+
+  function tickTimer(){
+    if(secondsLeft <= 0){
+      playChime();
+      switchMode();
+      running = false;
+      clearInterval(intervalId);
+      renderTimer();
+      return;
+    }
+    secondsLeft -= 1;
+    renderTimer();
+  }
+
+  startBtn.addEventListener('click', function(){
+    ensureAudio();
+    if(running){
+      running = false;
+      clearInterval(intervalId);
+    } else {
+      running = true;
+      intervalId = setInterval(tickTimer, 1000);
+    }
+    renderTimer();
+  });
+
+  resetBtn.addEventListener('click', function(){
+    running = false;
+    clearInterval(intervalId);
+    mode = 'focus';
+    secondsLeft = focusMinutes * 60;
+    sessionsCompleted = 0;
+    renderTimer();
+  });
+
+  document.querySelectorAll('.stepper button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const target = btn.getAttribute('data-target');
+      const dir = parseInt(btn.getAttribute('data-dir'), 10);
+      if(target === 'focus'){
+        focusMinutes = Math.min(90, Math.max(5, focusMinutes + dir * 5));
+        focusValEl.textContent = focusMinutes;
+        if(mode === 'focus' && !running){ secondsLeft = focusMinutes * 60; }
+      } else {
+        breakMinutes = Math.min(30, Math.max(1, breakMinutes + dir));
+        breakValEl.textContent = breakMinutes;
+        if(mode === 'break' && !running){ secondsLeft = breakMinutes * 60; }
+      }
+      renderTimer();
+    });
+  });
+
+  renderTimer();
+
+  /* ---------------- Audio: ambient sound + chime ---------------- */
+  let ctx = null;
+  let masterGain = null;
+  let currentSound = 'off';
+  let activeNodes = [];
+
+  function ensureAudio(){
+    if(!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = parseInt(document.getElementById('volume').value, 10) / 100 * 0.5;
+      masterGain.connect(ctx.destination);
+    }
+    if(ctx.state === 'suspended'){ ctx.resume(); }
+  }
+
+  function createNoiseBuffer(duration){
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i = 0; i < bufferSize; i++){
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buffer;
+  }
+
+  function stopCurrentSound(){
+    activeNodes.forEach(function(n){
+      try{ n.stop && n.stop(); }catch(e){}
+      try{ n.disconnect && n.disconnect(); }catch(e){}
+    });
+    activeNodes = [];
+  }
+
+  function startRain(){
+    const source = ctx.createBufferSource();
+    source.buffer = createNoiseBuffer(3);
+    source.loop = true;
+
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.value = 3200;
+    bandpass.Q.value = 0.6;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 5200;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.9;
+
+    // gentle patter modulation
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 5.5;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.08;
+    lfo.connect(lfoGain);
+    lfoGain.connect(gain.gain);
+
+    source.connect(bandpass);
+    bandpass.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(masterGain);
+
+    source.start();
+    lfo.start();
+    activeNodes = [source, lfo, bandpass, lowpass, gain, lfoGain];
+  }
+
+  function startWaves(){
+    const source = ctx.createBufferSource();
+    source.buffer = createNoiseBuffer(4);
+    source.loop = true;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 500;
+
+    const filterLfo = ctx.createOscillator();
+    filterLfo.frequency.value = 0.09;
+    const filterLfoGain = ctx.createGain();
+    filterLfoGain.gain.value = 300;
+    filterLfo.connect(filterLfoGain);
+    filterLfoGain.connect(lowpass.frequency);
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.55;
+
+    const gainLfo = ctx.createOscillator();
+    gainLfo.frequency.value = 0.09;
+    const gainLfoGain = ctx.createGain();
+    gainLfoGain.gain.value = 0.35;
+    gainLfo.connect(gainLfoGain);
+    gainLfoGain.connect(gain.gain);
+
+    source.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(masterGain);
+
+    source.start();
+    filterLfo.start();
+    gainLfo.start();
+    activeNodes = [source, filterLfo, gainLfo, lowpass, gain, filterLfoGain, gainLfoGain];
+  }
+
+  function startCafe(){
+    const source = ctx.createBufferSource();
+    source.buffer = createNoiseBuffer(3);
+    source.loop = true;
+
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.value = 900;
+    bandpass.Q.value = 0.9;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.5;
+
+    const murmurLfo = ctx.createOscillator();
+    murmurLfo.frequency.value = 0.6;
+    const murmurLfoGain = ctx.createGain();
+    murmurLfoGain.gain.value = 0.12;
+    murmurLfo.connect(murmurLfoGain);
+    murmurLfoGain.connect(gain.gain);
+
+    source.connect(bandpass);
+    bandpass.connect(gain);
+    gain.connect(masterGain);
+
+    source.start();
+    murmurLfo.start();
+    activeNodes = [source, murmurLfo, bandpass, gain, murmurLfoGain];
+  }
+
+  function playChime(){
+    ensureAudio();
+    const notes = [660, 880];
+    notes.forEach(function(freq, i){
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      const startTime = ctx.currentTime + i * 0.18;
+      g.gain.setValueAtTime(0, startTime);
+      g.gain.linearRampToValueAtTime(0.22, startTime + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.9);
+      osc.connect(g);
+      g.connect(masterGain || ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 1);
+    });
+  }
+
+  const soundButtons = document.querySelectorAll('.sound-btn');
+  soundButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      ensureAudio();
+      const sound = btn.getAttribute('data-sound');
+      if(sound === currentSound) return;
+
+      soundButtons.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentSound = sound;
+
+      stopCurrentSound();
+      if(sound === 'rain') startRain();
+      else if(sound === 'waves') startWaves();
+      else if(sound === 'cafe') startCafe();
+      // 'off' leaves activeNodes empty
+    });
+  });
+
+  document.getElementById('volume').addEventListener('input', function(e){
+    ensureAudio();
+    const v = parseInt(e.target.value, 10) / 100 * 0.5;
+    masterGain.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+  });
+
+})();
+</script>
+
+</body>
+</html>
